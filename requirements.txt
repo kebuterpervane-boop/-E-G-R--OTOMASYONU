@@ -1,0 +1,6 @@
+﻿pdfplumber
+openpyxl
+pywin32
+PyPDF2
+Pillow
+pyinstaller

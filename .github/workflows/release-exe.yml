@@ -1,0 +1,54 @@
+﻿name: Build And Release EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -c "import win32com.client, pythoncom, pdfplumber, openpyxl, PyPDF2, PIL; print('deps-ok')"
+
+      - name: Build EXE (PyInstaller)
+        run: |
+          pyinstaller --noconfirm --clean KarmarinePersonel.spec
+
+      - name: Prepare Release Asset
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $src = "dist/KarmarinePersonel.exe"
+          if (!(Test-Path $src)) { throw "Build output not found: $src" }
+          $dst = "dist/KarmarinePersonel-$tag.exe"
+          Copy-Item $src $dst -Force
+          "ASSET_PATH=$dst" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KarmarinePersonel-${{ github.ref_name }}
+          path: ${{ env.ASSET_PATH }}
+
+      - name: Create Release And Upload EXE
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ASSET_PATH }}
+          generate_release_notes: true

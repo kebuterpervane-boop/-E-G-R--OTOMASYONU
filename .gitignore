@@ -1,0 +1,27 @@
+﻿# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build outputs
+build/
+dist/
+*.spec.bak
+
+# Runtime/log files
+*.log
+karmarine_oto.log
+
+# Local app data
+excel_sablon_havuzu/
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
